@@ -40,4 +40,68 @@ public class MoMoWallet {
         transactionCount++;
         return true;
     }
+    public boolean withdraw(double amount, String pin) {
+        if (!this.pin.equals(pin)) {
+            return false;
+        }
+        if (amount <= 0) {
+            return false;
+        }
+        if (amount > balance) {
+            return false;
+        }
+        if (withdrawnToday + amount > DAILY_LIMIT) {
+            return false;
+        }
+        balance -= amount;
+        withdrawnToday += amount;
+        transactionCount++;
+        return true;
+    }
+    public boolean transfer(MoMoWallet to, double amount, String pin) {
+        if (to == null) {
+            return false;
+        }
+        if (to == this) {
+            return false;
+        }
+        if (!withdraw(amount, pin)) {
+            return false;
+        }
+        to.deposit(amount);
+        return true;
+    }
+    public boolean changePin(String oldPin, String newPin) {
+        if (!this.pin.equals(oldPin)) {
+            return false;
+        }
+        if (newPin == null || newPin.length() != 4 || !isAllDigits(newPin)) {
+            return false;
+        }
+        this.pin = newPin;
+        return true;
+    }
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public int getTransactionCount() {
+        return transactionCount;
+    }
+
+    public String getMaskedPhone() {
+        return phoneNumber.substring(0, 3) + "****" + phoneNumber.substring(7);
+    }
+    @Override
+    public String toString() {
+        return String.format("%s (%s): GHS %.2f", ownerName, getMaskedPhone(), balance);
+    }
 }
